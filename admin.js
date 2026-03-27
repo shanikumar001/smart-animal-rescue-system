@@ -11,9 +11,9 @@ class AdminManager {
 
   init() {
     // Admin check
-    if (this.currentUser !== "admin") {
-      alert("Admin access only!");
-      window.location.href = "index.html";
+    if (!this.currentUser) {
+      alert("Please login to access this page!");
+      window.location.href = "auth.html";
       return;
     }
 
@@ -44,9 +44,16 @@ class AdminManager {
   }
 
   renderStats() {
-    const total = this.cases.length;
-    const highSeverity = this.cases.filter((c) => c.severity === "high").length;
-    const newCases = this.cases.filter((c) => c.status === "new").length;
+    const displayCases =
+      this.currentUser === "admin"
+        ? this.cases
+        : this.cases.filter((c) => c.claimedBy === this.currentUser);
+
+    const total = displayCases.length;
+    const highSeverity = displayCases.filter(
+      (c) => c.severity === "high",
+    ).length;
+    const newCases = displayCases.filter((c) => c.status === "new").length;
 
     document.getElementById("totalCases").textContent = total;
     document.getElementById("highSeverity").textContent = highSeverity;
@@ -55,7 +62,12 @@ class AdminManager {
 
   renderCases() {
     const tbody = document.getElementById("adminCasesBody");
-    tbody.innerHTML = this.cases
+    const displayCases =
+      this.currentUser === "admin"
+        ? this.cases
+        : this.cases.filter((c) => c.claimedBy === this.currentUser);
+
+    tbody.innerHTML = displayCases
       .map(
         (c) => `
       <tr>
@@ -68,6 +80,7 @@ class AdminManager {
         <td><span class="badge status-${c.status}">${c.status.toUpperCase()}</span></td>
         <td>
           <button onclick="admin.editCase('${c.id}')" class="btn btn-secondary btn-sm" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Edit</button>
+          <button onclick="admin.deleteCase('${c.id}')" class="btn btn-danger btn-sm" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-left: 0.5rem;">Delete</button>
         </td>
       </tr>
     `,
@@ -89,6 +102,12 @@ class AdminManager {
     }
   }
 
+  deleteCase(id) {
+    if (!confirm("Are you sure you want to delete this case?")) return;
+    this.cases = this.cases.filter((c) => c.id !== id);
+    this.saveAndRefresh();
+  }
+
   handleUpdateCase(e) {
     e.preventDefault();
     if (!this.editingCaseId) return;
@@ -106,11 +125,29 @@ class AdminManager {
 
   handleDeleteCase() {
     if (!this.editingCaseId) return;
+    const c = this.cases.find((x) => x.id === this.editingCaseId);
+    if (this.currentUser !== "admin" && c.claimedBy !== this.currentUser) {
+      alert("You can only delete cases you have claimed.");
+      return;
+    }
+
     if (!confirm("Are you sure you want to delete this case?")) return;
 
     this.cases = this.cases.filter((c) => c.id !== this.editingCaseId);
     this.saveAndRefresh();
     this.closeModal();
+  }
+
+  deleteCase(id) {
+    const c = this.cases.find((x) => x.id === id);
+    if (this.currentUser !== "admin" && c.claimedBy !== this.currentUser) {
+      alert("You can only delete cases you have claimed.");
+      return;
+    }
+
+    if (!confirm("Are you sure you want to delete this case?")) return;
+    this.cases = this.cases.filter((c) => c.id !== id);
+    this.saveAndRefresh();
   }
 
   saveAndRefresh() {
@@ -180,6 +217,10 @@ class AdminManager {
   }
 
   clearAllCases() {
+    if (this.currentUser !== "admin") {
+      alert("Only the super admin can clear all cases.");
+      return;
+    }
     if (confirm("DANGER: This will delete ALL reports. Proceed?")) {
       this.cases = [];
       this.saveAndRefresh();

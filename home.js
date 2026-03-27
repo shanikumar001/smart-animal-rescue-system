@@ -169,9 +169,14 @@ class HomeManager {
   }
 
   async analyzeImage() {
+    const loadingOverlay = document.getElementById("loadingOverlay");
+    loadingOverlay.style.display = "flex";
+
     if (GEMINI_API_KEY === "AIzaSyCQu9-vzcv4y_CbthvpbRo3AuoZaGQxpns") {
-      alert("Your AI Working on");
-      this.simulateAnalysis();
+      setTimeout(() => {
+        this.simulateAnalysis();
+        loadingOverlay.style.display = "none";
+      }, 1500);
       return;
     }
 
@@ -219,6 +224,7 @@ class HomeManager {
         );
 
         const data = await response.json();
+        loadingOverlay.style.display = "none";
         let aiResult;
         try {
           const textResponse = data.candidates[0].content.parts[0].text.trim();
@@ -240,6 +246,7 @@ class HomeManager {
         }
         this.showAnalysisResult(aiResult, condition);
       } catch (err) {
+        loadingOverlay.style.display = "none";
         alert("AI analysis failed. Falling back to manual report.");
         console.error(err);
         this.simulateAnalysis();
@@ -415,7 +422,19 @@ class HomeManager {
         <td><span class="badge severity-${c.severity}">${c.severity.toUpperCase()}</span></td>
         <td><span class="badge status-${c.status}">${c.status.toUpperCase()}</span></td>
         <td>
-          <button onclick="home.claimCase('${c.id}')" class="btn btn-primary btn-sm" ${c.status !== "new" ? "disabled" : ""}>Claim</button>
+          <button 
+            onclick="home.claimCase('${c.id}')" 
+            class="btn btn-primary btn-sm" 
+            ${c.status !== "new" ? "disabled" : ""}
+            style="${c.status !== "new" ? "opacity: 0.6; cursor: not-allowed;" : ""}"
+          >
+            ${c.status === "new" ? "Claim" : "Claimed"}
+          </button>
+          ${
+            c.status === "claimed" && c.claimedBy === this.currentUser
+              ? `<button onclick="home.deleteCase('${c.id}')" class="btn btn-danger btn-sm" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; margin-top: 0.5rem; width: 100%;">Delete</button>`
+              : ""
+          }
         </td>
       </tr>
     `,
@@ -428,10 +447,18 @@ class HomeManager {
     const c = this.cases.find((x) => x.id === id);
     if (c) {
       c.status = "claimed";
+      c.claimedBy = this.currentUser; // Track who claimed it
       localStorage.setItem("rescueCases", JSON.stringify(this.cases));
       this.renderCases();
       alert("Case claimed! Check your assigned rescues.");
     }
+  }
+
+  deleteCase(id) {
+    if (!confirm("Are you sure you want to delete this case?")) return;
+    this.cases = this.cases.filter((c) => c.id !== id);
+    localStorage.setItem("rescueCases", JSON.stringify(this.cases));
+    this.renderCases();
   }
 
   filterCases() {
