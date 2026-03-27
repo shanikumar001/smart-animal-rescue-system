@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - Animal Rescue Hub</title>
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header>
+      <nav class="navbar">
+        <div class="nav-brand">🐾 Animal Rescue Hub Admin</div>
+        <div class="nav-actions">
+          <span id="userStatus">Admin</span>
+          <a href="index.html" class="btn btn-secondary">Home</a>
+          <button id="logoutBtn" class="btn btn-danger">Logout</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <h1>Admin Control Panel</h1>
+        <p>Manage all reports and rescue operations across Guwahati.</p>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3 id="totalCases">0</h3>
+            <p>Total Cases</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="highSeverity" style="color: var(--danger)">0</h3>
+            <p>High Severity</p>
+          </div>
+          <div class="stat-card">
+            <h3 id="newCases" style="color: var(--primary)">0</h3>
+            <p>New Reports</p>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 2rem; display: flex; gap: 1rem">
+          <button id="exportCsvBtn" class="btn btn-primary">Export CSV</button>
+          <button
+            id="clearAllBtn"
+            class="btn btn-secondary"
+            style="border-color: var(--danger); color: var(--danger)"
+          >
+            Clear All Cases
+          </button>
+        </div>
+
+        <div class="table-container">
+          <table id="adminCasesTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Image</th>
+                <th>Animal Name</th>
+                <th>Reported By</th>
+                <th>Address/Location</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="adminCasesBody">
+              <!-- Cases will be rendered here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <!-- Admin Edit Modal -->
+    <div id="adminEditModal" class="modal">
+      <div class="modal-content">
+        <span class="close" id="closeModal">&times;</span>
+        <h3 style="margin-bottom: 2rem; font-size: 1.5rem">
+          Update Case Status
+        </h3>
+        <form id="adminEditForm">
+          <input type="hidden" id="editCaseId" />
+          <div class="form-group">
+            <label>Status</label>
+            <select id="editStatus" required>
+              <option value="new">New</option>
+              <option value="claimed">Claimed</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Internal Notes</label>
+            <textarea
+              id="editNotes"
+              rows="4"
+              placeholder="Add rescue details or notes..."
+            ></textarea>
+          </div>
+          <div style="display: flex; gap: 1rem">
+            <button type="submit" class="btn btn-primary" style="flex: 2">
+              Update Case
+            </button>
+            <button
+              type="button"
+              id="deleteCaseBtn"
+              class="btn btn-danger"
+              style="flex: 1"
+            >
+              Delete
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2024 Animal Rescue Hub. Admin Access Only. ❤️</p>
+    </footer>
+
+    <script src="admin.js"></script>
+  </body>
+</html>

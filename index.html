@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Animal Rescue Hub - Guwahati</title>
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="home.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Leaflet CSS -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+  </head>
+  <body>
+    <header>
+      <nav class="navbar">
+        <div class="nav-brand">🐾 Animal Rescue Hub</div>
+        <div class="nav-actions">
+          <span id="userGreeting" style="display: none"
+            >Hi, <span id="userName">User</span></span
+          >
+          <a href="auth.html" id="loginLink" class="btn btn-primary">Login</a>
+          <button
+            id="logoutBtn"
+            class="btn btn-secondary"
+            style="display: none"
+          >
+            Logout
+          </button>
+          <button
+            id="roleToggle"
+            class="btn btn-secondary"
+            style="display: none"
+          >
+            Switch to Volunteer
+          </button>
+          <a
+            href="admin.html"
+            id="adminLink"
+            class="btn btn-secondary"
+            style="
+              display: none;
+              border-color: var(--primary);
+              color: var(--primary);
+            "
+            >Admin Panel</a
+          >
+        </div>
+      </nav>
+    </header>
+
+    <main id="mainContent">
+      <!-- Report Section (default for users) -->
+      <section id="reportSection" class="section section-animate">
+        <div class="container">
+          <h1 class="slide-up">Report a Rescue Case</h1>
+          <p class="slide-up" style="animation-delay: 0.1s">
+            Instantly report stray or injured animals in Guwahati. Our AI will
+            help assess the situation.
+          </p>
+
+          <form
+            id="reportForm"
+            class="report-form slide-up"
+            style="animation-delay: 0.2s"
+          >
+            <div class="form-group">
+              <label for="animalName">Animal Name / Type</label>
+              <input
+                type="text"
+                id="animalName"
+                placeholder="e.g. Brownie the Dog, or just 'Stray Cat'"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="imageInput">Upload Photos</label>
+              <div
+                style="
+                  border: 2px dashed var(--glass-border);
+                  padding: 2rem;
+                  border-radius: var(--radius);
+                  text-align: center;
+                  cursor: pointer;
+                  transition: 0.3s;
+                "
+                onclick="document.getElementById('imageInput').click()"
+              >
+                <p style="margin-bottom: 0; font-size: 1rem">
+                  Click to upload or drag and drop
+                </p>
+                <input
+                  type="file"
+                  id="imageInput"
+                  accept="image/*"
+                  style="display: none"
+                  required
+                />
+              </div>
+              <img id="imagePreview" class="image-preview" />
+            </div>
+
+            <div class="form-group">
+              <label>Observed Condition</label>
+              <div
+                style="
+                  display: grid;
+                  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                  gap: 1rem;
+                "
+              >
+                <label
+                  class="btn btn-secondary"
+                  style="
+                    cursor: pointer;
+                    justify-content: start;
+                    transition: 0.3s;
+                  "
+                >
+                  <input
+                    type="radio"
+                    name="condition"
+                    value="injured"
+                    style="width: auto; margin-right: 0.5rem"
+                    required
+                  />
+                  Injured
+                </label>
+                <label
+                  class="btn btn-secondary"
+                  style="
+                    cursor: pointer;
+                    justify-content: start;
+                    transition: 0.3s;
+                  "
+                >
+                  <input
+                    type="radio"
+                    name="condition"
+                    value="weak"
+                    style="width: auto; margin-right: 0.5rem"
+                  />
+                  Weak
+                </label>
+                <label
+                  class="btn btn-secondary"
+                  style="
+                    cursor: pointer;
+                    justify-content: start;
+                    transition: 0.3s;
+                  "
+                >
+                  <input
+                    type="radio"
+                    name="condition"
+                    value="notsure"
+                    style="width: auto; margin-right: 0.5rem"
+                  />
+                  Not Sure
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="manualAddress">Manual Location / Address</label>
+              <input
+                type="text"
+                id="manualAddress"
+                placeholder="e.g. Near ABC Petrol Pump, GS Road"
+              />
+              <p
+                style="
+                  font-size: 0.8rem;
+                  color: var(--text-muted);
+                  margin-top: 0.5rem;
+                "
+              >
+                Or leave empty to use GPS/Map pin.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              id="analyzeBtn"
+              class="btn btn-primary"
+              style="width: 100%"
+              disabled
+            >
+              Analyze with AI
+            </button>
+
+            <div
+              id="analysisResult"
+              style="
+                display: none;
+                margin-top: 2rem;
+                padding: 2rem;
+                background: var(--glass-bg);
+                border-radius: var(--radius);
+                border: 1px solid var(--primary);
+              "
+            >
+              <h3 style="margin-bottom: 1rem; color: var(--primary)">
+                AI Assessment Summary
+              </h3>
+              <p
+                id="aiSummary"
+                style="text-align: left; font-size: 1rem; margin-bottom: 1rem"
+              ></p>
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  margin-bottom: 1rem;
+                "
+              >
+                <span class="badge" id="severityBadge"></span>
+                <span
+                  style="
+                    font-size: 0.9rem;
+                    font-weight: 600;
+                    color: var(--primary);
+                  "
+                  >Health Probability:
+                  <span id="healthProbability">--</span>%</span
+                >
+              </div>
+              <p
+                id="recommendation"
+                style="
+                  font-weight: 700;
+                  text-align: left;
+                  font-size: 0.95rem;
+                  margin-bottom: 1rem;
+                "
+              ></p>
+              <div
+                id="guidanceContainer"
+                style="
+                  margin-top: 1rem;
+                  padding: 1rem;
+                  background: rgba(255, 255, 255, 0.05);
+                  border-radius: 8px;
+                "
+              >
+                <h4
+                  style="
+                    margin-bottom: 0.5rem;
+                    font-size: 0.9rem;
+                    color: var(--primary);
+                  "
+                >
+                  Health & Home Guidance
+                </h4>
+                <p
+                  id="healthGuidance"
+                  style="font-size: 0.85rem; line-height: 1.4"
+                ></p>
+              </div>
+              <button
+                type="submit"
+                class="btn btn-success"
+                style="width: 100%; margin-top: 1.5rem"
+              >
+                Submit Rescue Report
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Dashboard Section (volunteers) -->
+      <section id="dashboardSection" class="section section-animate">
+        <div class="container">
+          <h1 class="slide-up">Volunteer Dashboard</h1>
+          <p class="slide-up">
+            Track and manage rescue requests in your vicinity.
+          </p>
+
+          <div
+            style="
+              margin-bottom: 2rem;
+              display: flex;
+              flex-wrap: wrap;
+              gap: 1rem;
+              align-items: center;
+            "
+          >
+            <input
+              type="text"
+              id="filterSearch"
+              placeholder="Search by location..."
+              style="flex: 1; min-width: 250px"
+            />
+            <select id="filterSeverity" style="width: auto">
+              <option value="">All Severities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <button id="clearFilters" class="btn btn-secondary">Reset</button>
+          </div>
+
+          <div class="table-container">
+            <table id="casesTable">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Snapshot</th>
+                  <th>Animal</th>
+                  <th>Location</th>
+                  <th>Health Prob</th>
+                  <th>Severity</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="casesBody">
+                <!-- Volunteer cases will be rendered here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Map Modal -->
+    <div id="mapModal" class="modal">
+      <div class="modal-content">
+        <span class="close" id="closeMap">&times;</span>
+        <h3 style="margin-bottom: 1.5rem">Pin Exact Location</h3>
+        <p style="margin-bottom: 1rem; font-size: 0.9rem">
+          Help rescuers find the animal faster by pinning the location on the
+          map.
+        </p>
+        <div
+          id="map"
+          style="
+            height: 350px;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            border: 1px solid #e2e8f0;
+          "
+        ></div>
+        <button
+          id="confirmLocation"
+          class="btn btn-primary"
+          style="width: 100%"
+        >
+          Confirm Rescue Location
+        </button>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2024 Animal Rescue Hub. Built for Guwahati with ❤️</p>
+    </footer>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="home.js"></script>
+  </body>
+</html>
